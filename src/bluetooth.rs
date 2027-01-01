@@ -311,16 +311,12 @@ fn worker_loop(rx: Receiver<Command>, on_event: impl Fn(UiEvent)) {
     loop {
         while let Ok(cmd) = rx.try_recv() {
             match cmd {
-                Command::Refresh => {
+                Command::Refresh | Command::Reconnect => {
                     if let Some(f) = fd.take() {
                         unsafe { libc::close(f) };
+                        on_event(UiEvent::Disconnected);
                     }
                     refresh(&mut selected);
-                }
-                Command::Reconnect => {
-                    if let Some(f) = fd.take() {
-                        unsafe { libc::close(f) };
-                    }
                 }
                 Command::SelectDevice(dev) => {
                     if let Some(f) = fd.take() {
