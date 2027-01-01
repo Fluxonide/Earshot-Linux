@@ -66,9 +66,15 @@ fn build_ui(app: &adw::Application) {
         g.set_state(gtk4::EventSequenceState::Claimed);
     });
     webview.add_controller(pinch_block);
+    if let Some(ctx) = webview.context() {
+        ctx.set_cache_model(webkit6::CacheModel::DocumentViewer);
+    }
     if let Some(settings) = webkit6::prelude::WebViewExt::settings(&webview) {
         settings.set_allow_file_access_from_file_urls(true);
         settings.set_allow_universal_access_from_file_urls(true);
+        settings.set_enable_page_cache(false);
+        settings.set_enable_dns_prefetching(false);
+        settings.set_enable_back_forward_navigation_gestures(false);
     }
 
     let bg = if state.borrow().theme_mode() == "Dark" {
