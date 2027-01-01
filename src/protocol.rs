@@ -24,13 +24,6 @@ impl AncMode {
         }
     }
 
-    pub fn is_anc(self) -> bool {
-        matches!(
-            self,
-            Self::AncMild | Self::AncMax | Self::AncModerate | Self::AncSmart
-        )
-    }
-
     pub fn from_name(name: &str) -> Self {
         match name {
             "TRANSPARENCY" => Self::Transparency,
@@ -50,17 +43,6 @@ impl AncMode {
             Self::AncMax => "ANC_MAX",
             Self::AncModerate => "ANC_MODERATE",
             Self::AncSmart => "ANC_SMART",
-        }
-    }
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Off => "Noise control off",
-            Self::Transparency => "Transparency",
-            Self::AncMild => "Cancelling · Mild",
-            Self::AncMax => "Cancelling · Max",
-            Self::AncModerate => "Cancelling · Moderate",
-            Self::AncSmart => "Cancelling · Smart",
         }
     }
 }
