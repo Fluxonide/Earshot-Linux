@@ -231,7 +231,7 @@ impl AppState {
         obj.insert("batteryEstimate".into(), json!({}));
         obj.insert("startup".into(), json!(autostart_path().exists()));
         obj.insert("listening".into(), self.stats.summary());
-        obj.insert("touchLock".into(), json!({}));
+        obj.insert("touchLock".into(), Value::Null);
         obj.insert("autoModes".into(), json!(false));
         obj.insert("autoRules".into(), json!([]));
         obj.insert("shortcuts".into(), json!(false));
