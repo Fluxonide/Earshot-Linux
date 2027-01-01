@@ -335,6 +335,27 @@ pub fn handle_bridge(
             }
             Value::Null
         }
+        "set_startup" => {
+            if let Some(enabled) = args.first().and_then(Value::as_bool) {
+                let path = crate::state::autostart_path();
+                if enabled {
+                    if let Some(parent) = path.parent() {
+                        let _ = std::fs::create_dir_all(parent);
+                    }
+                    let exe = std::env::current_exe()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_else(|_| "earshot".to_string());
+                    let entry = format!(
+                        "[Desktop Entry]\nType=Application\nName=Earshot\nExec={exe}\nIcon=earshot\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
+                    );
+                    let _ = std::fs::write(&path, entry);
+                } else if path.exists() {
+                    let _ = std::fs::remove_file(&path);
+                }
+                return json!(true);
+            }
+            json!(false)
+        }
         "set_eq" => json!({ "status": "Active on your buds" }),
         "set_eq_on_buds" => json!(true),
         "is_worn" => json!(true),
