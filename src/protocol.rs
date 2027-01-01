@@ -208,6 +208,7 @@ impl BudsProtocol {
     pub fn query_gestures(&mut self) -> Vec<u8> {
         let actions: &[u8] = &[
             0x1F, 0x1B, 0x1A, 0x11, 0x0D, 0x0C, 0x0B, 0x08, 0x06, 0x05, 0x04, 0x03, 0x01, 0x00,
+            0x0A, 0x07,
         ];
         let mut p = Vec::with_capacity(1 + actions.len());
         p.push(actions.len() as u8);
