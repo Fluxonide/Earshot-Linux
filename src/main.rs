@@ -206,6 +206,15 @@ fn build_ui(app: &adw::Application) {
                     }
                     Value::Null
                 }
+                "hide_to_tray" => {
+                    win.minimize();
+                    Value::Null
+                }
+                "exit_app" => {
+                    st.borrow_mut().stats.save();
+                    win.close();
+                    Value::Null
+                }
                 _ => handle_bridge(&st, &tx, &wv, method, &args),
             };
             let json_res = serde_json::to_string(&result).unwrap_or_else(|_| "null".to_string());
