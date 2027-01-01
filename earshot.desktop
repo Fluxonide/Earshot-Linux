@@ -7,4 +7,4 @@ Icon=earshot
 Terminal=false
 Categories=AudioVideo;Audio;Utility;
 StartupNotify=true
-StartupWMClass=Earshot
+StartupWMClass=io.github.fluxonide.Earshot
