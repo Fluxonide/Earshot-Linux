@@ -8,6 +8,7 @@ const FILE: &str = "listening.json";
 
 pub struct ListeningStats {
     days: BTreeMap<String, [f64; 4]>,
+    extra: Map<String, Value>,
     dirty: bool,
     ticks_since_save: u8,
 }
@@ -16,23 +17,46 @@ impl ListeningStats {
     pub fn load() -> Self {
         let mut days = BTreeMap::new();
         let saved = models::load_json(FILE);
+        let worn_map = saved.get("worn").and_then(Value::as_object);
+
         if let Some(map) = saved.get("days").and_then(Value::as_object) {
             for (date, val) in map {
                 if let Some(arr) = val.as_array() {
-                    if arr.len() >= 4 {
-                        let row = [
-                            arr[0].as_f64().unwrap_or(0.0),
-                            arr[1].as_f64().unwrap_or(0.0),
-                            arr[2].as_f64().unwrap_or(0.0),
-                            arr[3].as_f64().unwrap_or(0.0),
-                        ];
-                        days.insert(date.clone(), row);
+                    if arr.len() >= 3 {
+                        let a = arr[0].as_f64().unwrap_or(0.0);
+                        let b = arr[1].as_f64().unwrap_or(0.0);
+                        let c = arr[2].as_f64().unwrap_or(0.0);
+                        let d = if arr.len() >= 4 {
+                            arr[3].as_f64().unwrap_or(0.0)
+                        } else {
+                            let worn_from_spans: f64 = worn_map
+                                .and_then(|wm| wm.get(date))
+                                .and_then(Value::as_array)
+                                .map(|spans| {
+                                    spans
+                                        .chunks_exact(2)
+                                        .map(|pair| {
+                                            let s = pair[0].as_f64().unwrap_or(0.0);
+                                            let e = pair[1].as_f64().unwrap_or(0.0);
+                                            (e - s).max(0.0)
+                                        })
+                                        .sum()
+                                })
+                                .unwrap_or(0.0);
+                            worn_from_spans.max(a + b + c)
+                        };
+                        days.insert(date.clone(), [a, b, c, d]);
                     }
                 }
             }
         }
+
+        let mut extra = saved;
+        extra.remove("days");
+
         Self {
             days,
+            extra,
             dirty: false,
             ticks_since_save: 0,
         }
@@ -79,7 +103,9 @@ impl ListeningStats {
                 ]),
             );
         }
-        models::save_json(FILE, &json!({ "days": Value::Object(map) }));
+        let mut root = self.extra.clone();
+        root.insert("days".into(), Value::Object(map));
+        models::save_json(FILE, &Value::Object(root));
         self.dirty = false;
         self.ticks_since_save = 0;
     }
