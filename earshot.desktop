@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Earshot
+Comment=Control your realme, OPPO, and OnePlus earbuds over Bluetooth
+Exec=earshot
+Icon=earshot
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+StartupNotify=true
+StartupWMClass=Earshot

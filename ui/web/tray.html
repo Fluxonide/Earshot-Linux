@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sound control</title>
+    <script src="js/load.js" data-styles="tokens base tray" data-scripts="state tray"></script>
+  </head>
+  <body>
+    <div class="flyout" id="flyout">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="edge" aria-hidden="true"></div>
+      <div class="hdr">
+        <div class="hdr-info">
+          <span id="tray-device-name" class="hdr-title">Your earbuds</span>
+          <div class="hdr-status">
+            <span id="dot" class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">Not connected</span>
+            <button id="btn-reconnect" class="btn-reconnect" type="button">Reconnect</button>
+          </div>
+        </div>
+        <div class="hdr-actions">
+          <button id="btn-open" class="icon-btn" type="button" title="Open app" aria-label="Open app">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4" /></svg>
+          </button>
+          <button id="btn-exit" class="icon-btn" type="button" title="Quit" aria-label="Quit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8M17.7 6.800a8 8 0 1 1-11.4 0" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="lanes">
+        <div class="lane" id="lane-left">
+          <span class="lane-name">Left</span>
+          <div id="ticks-left" class="ticks" aria-hidden="true"></div>
+          <span id="chg-left" class="chg" hidden
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7z" /></svg><span class="sr">Charging</span></span
+          >
+          <span id="pct-left" class="pct">N/A</span>
+        </div>
+        <div class="lane" id="lane-right">
+          <span class="lane-name">Right</span>
+          <div id="ticks-right" class="ticks" aria-hidden="true"></div>
+          <span id="chg-right" class="chg" hidden
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7z" /></svg><span class="sr">Charging</span></span
+          >
+          <span id="pct-right" class="pct">N/A</span>
+        </div>
+        <div class="lane" id="lane-case">
+          <span class="lane-name">Case</span>
+          <div id="ticks-case" class="ticks" aria-hidden="true"></div>
+          <span id="chg-case" class="chg" hidden
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7z" /></svg><span class="sr">Charging</span></span
+          >
+          <span id="pct-case" class="pct">N/A</span>
+        </div>
+      </div>
+
+      <div id="controls-stack" class="controls-stack disconnected" inert>
+        <div class="segmented" id="t-nc-seg" role="tablist" aria-label="Noise control mode">
+          <div id="t-nc-thumb" class="segmented-thumb"></div>
+          <button class="seg-btn" data-nc="cancelling" role="tab" aria-selected="false">Cancelling</button>
+          <button class="seg-btn" data-nc="transparency" role="tab" aria-selected="false">Transparency</button>
+          <button class="seg-btn" data-nc="off" role="tab" aria-selected="false">Off</button>
+        </div>
+        <!-- Always visible, so the panel never has an empty gap. Picking a level turns cancelling on. -->
+        <div class="anc-levels-wrap" id="t-anc-wrap">
+          <div class="anc-levels" id="t-anc-levels" role="group" aria-label="Cancelling strength">
+            <button class="anc-pill" data-lvl="ANC_MILD">Mild</button>
+            <button class="anc-pill" data-lvl="ANC_MODERATE">Moderate</button>
+            <button class="anc-pill" data-lvl="ANC_MAX">Max</button>
+            <button class="anc-pill" data-lvl="ANC_SMART">Smart</button>
+            <button class="anc-pill" data-lvl="ANC_ADAPTIVE" hidden>Adaptive</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
