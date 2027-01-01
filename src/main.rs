@@ -266,4 +266,5 @@ fn build_ui(app: &adw::Application) {
     }
 
     window.present();
+    webview.grab_focus();
 }

@@ -81,11 +81,17 @@ pub const BRIDGE_JS: &str = r#"
     }
     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
     const active = document.activeElement;
-    if (!active || !active.closest || !active.closest(".sidebar")) return;
+    const inSidebar = active && active.closest && active.closest(".sidebar");
+    const onControl = active && active.closest && active.closest("input, textarea, select, [role='slider'], [role='tablist'], [role='listbox'], .chart");
+    if (!inSidebar && onControl) return;
     const items = Array.from(document.querySelectorAll(".sidebar .nav-item"))
       .filter((el) => !el.hidden && el.offsetParent !== null);
-    const idx = items.indexOf(active.closest(".nav-item"));
-    if (idx === -1 || items.length === 0) return;
+    if (items.length === 0) return;
+    const current = inSidebar
+      ? active.closest(".nav-item")
+      : (document.querySelector(".sidebar .nav-item.is-active") || items[0]);
+    const idx = items.indexOf(current);
+    if (idx === -1) return;
     e.preventDefault();
     const next = items[(idx + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length];
     next.focus();
