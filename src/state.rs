@@ -4,7 +4,7 @@ use crate::protocol::{AncMode, DecodedEvent};
 use crate::stats::ListeningStats;
 use libadwaita as adw;
 use serde_json::{Map, Value, json};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 
 pub struct AppState {
@@ -34,6 +34,9 @@ pub struct AppState {
     pub paired: Vec<PairedBuds>,
     pub worn: bool,
     pub stats: ListeningStats,
+    pub abilities_noise: Option<bool>,
+    pub reported: BTreeSet<String>,
+    pub refused: BTreeSet<String>,
 }
 
 impl AppState {
@@ -106,6 +109,9 @@ impl AppState {
             paired: Vec::new(),
             worn: true,
             stats: ListeningStats::load(),
+            abilities_noise: None,
+            reported: BTreeSet::new(),
+            refused: BTreeSet::new(),
         }
     }
 
@@ -130,20 +136,36 @@ impl AppState {
     pub fn model_json(&self) -> Value {
         let name = self.model_name.as_deref().unwrap_or("");
         let known = name.is_empty() || name.to_lowercase().contains("buds air 7");
+        let levels = if !known && self.abilities_noise == Some(false) {
+            json!([])
+        } else {
+            json!(["OFF", "TRANSPARENCY", "ANC_MILD", "ANC_MODERATE", "ANC_MAX", "ANC_SMART"])
+        };
+        let has = if known || self.reported.is_empty() {
+            Value::Null
+        } else {
+            let list: Vec<Value> = self
+                .reported
+                .iter()
+                .filter(|k| !self.refused.contains(*k))
+                .map(|k| Value::String(k.clone()))
+                .collect();
+            Value::Array(list)
+        };
         json!({
             "name": if name.is_empty() { Value::Null } else { Value::String(name.to_string()) },
             "product": self.product,
             "known": known,
-            "levels": ["OFF", "TRANSPARENCY", "ANC_MILD", "ANC_MODERATE", "ANC_MAX", "ANC_SMART"],
-            "has": Value::Null,
+            "levels": levels,
+            "has": has,
             "listed": [],
             "codec": "LHDC",
             "extras": [],
             "trying": [],
             "offer": [],
-            "refused": [],
-            "touches": [],
-            "refusedTouches": [],
+            "refused": self.refused.iter().cloned().collect::<Vec<_>>(),
+            "touches": Value::Null,
+            "refusedTouches": {},
             "stuck": false,
         })
     }
@@ -249,6 +271,9 @@ impl AppState {
             } => {
                 self.connected = true;
                 self.worn = true;
+                self.abilities_noise = None;
+                self.reported.clear();
+                self.refused.clear();
                 self.model_name = Some(name.clone());
                 self.service = Some(service);
                 if self.device_name == "Your earbuds" {
@@ -270,6 +295,10 @@ impl AppState {
                     abilities_eq,
                     abilities_noise,
                 } => {
+                    self.abilities_noise = Some(abilities_noise);
+                    if abilities_noise {
+                        self.reported.insert("ancMode".into());
+                    }
                     self.abilities = json!({
                         "ring": abilities_ring,
                         "eq": abilities_eq,
@@ -277,6 +306,7 @@ impl AppState {
                         "beep": true,
                     });
                     patch.insert("abilities".into(), self.abilities.clone());
+                    patch.insert("model".into(), self.model_json());
                 }
                 DecodedEvent::Product(p) => {
                     self.product = Some(p);
@@ -307,17 +337,23 @@ impl AppState {
                 }
                 DecodedEvent::AncMode(mode) => {
                     self.anc_mode = mode;
+                    self.reported.insert("ancMode".into());
                     patch.insert("ancMode".into(), json!(mode.as_str()));
+                    patch.insert("model".into(), self.model_json());
                 }
                 DecodedEvent::AncCycleMask(mask) => {
                     self.anc_cycle_mask = mask;
+                    self.reported.insert("ancCycleMask".into());
                     patch.insert("ancCycleMask".into(), json!(mask));
+                    patch.insert("model".into(), self.model_json());
                 }
                 DecodedEvent::Gestures(g) => {
                     for (k, v) in g {
                         self.gestures.insert(k, json!(v));
                     }
+                    self.reported.insert("gestures".into());
                     patch.insert("gestures".into(), Value::Object(self.gestures.clone()));
+                    patch.insert("model".into(), self.model_json());
                 }
                 DecodedEvent::Features(map) => {
                     for (k, v) in map {
@@ -333,12 +369,16 @@ impl AppState {
                             "dual_enabled" => "dualEnabled",
                             _ => continue,
                         };
+                        self.reported.insert(js_key.into());
                         patch.insert(js_key.into(), json!(v));
                     }
+                    patch.insert("model".into(), self.model_json());
                 }
                 DecodedEvent::VolumeEnhancer(on) => {
                     self.volume_enhancer = on;
+                    self.reported.insert("volumeEnhancer".into());
                     patch.insert("volumeEnhancer".into(), json!(on));
+                    patch.insert("model".into(), self.model_json());
                 }
                 DecodedEvent::EqPresets(presets) => {
                     let arr: Vec<Value> = presets
