@@ -39,8 +39,16 @@ pub const BRIDGE_JS: &str = r#"
     const style = document.createElement("style");
     style.id = "earshot-linux-style";
     style.textContent = `
+      html, body {
+        user-select: none !important;
+        -webkit-user-select: none !important;
+        touch-action: pan-x pan-y !important;
+      }
+      input, textarea, [contenteditable="true"], pre {
+        user-select: text !important;
+        -webkit-user-select: text !important;
+      }
       .topbar-actions { margin-right: 112px !important; }
-      .topbar { user-select: none !important; -webkit-user-select: none !important; }
       @media (min-width: 1200px) {
         .sidebar { width: clamp(248px, 18vw, 320px) !important; }
         .page { padding-top: 0 !important; }
@@ -61,7 +69,16 @@ pub const BRIDGE_JS: &str = r#"
     if (!bar || e.target.closest("button, a, input, select")) return;
     api.toggle_maximize();
   });
+  document.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("gesturestart", (e) => e.preventDefault());
+  document.addEventListener("gesturechange", (e) => e.preventDefault());
   document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && ["+", "=", "-", "_", "0"].includes(e.key)) {
+      e.preventDefault();
+      return;
+    }
     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
     const active = document.activeElement;
     if (!active || !active.closest || !active.closest(".sidebar")) return;

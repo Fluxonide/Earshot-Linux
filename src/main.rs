@@ -54,6 +54,18 @@ fn build_ui(app: &adw::Application) {
     ucm.add_script(&script);
 
     let webview = WebView::builder().user_content_manager(&ucm).build();
+    webview.set_zoom_level(1.0);
+    webview.connect_zoom_level_notify(|wv| {
+        if (wv.zoom_level() - 1.0).abs() > 0.001 {
+            wv.set_zoom_level(1.0);
+        }
+    });
+    let pinch_block = gtk4::GestureZoom::new();
+    pinch_block.set_propagation_phase(gtk4::PropagationPhase::Capture);
+    pinch_block.connect_begin(|g, _| {
+        g.set_state(gtk4::EventSequenceState::Claimed);
+    });
+    webview.add_controller(pinch_block);
     if let Some(settings) = webkit6::prelude::WebViewExt::settings(&webview) {
         settings.set_allow_file_access_from_file_urls(true);
         settings.set_allow_universal_access_from_file_urls(true);
